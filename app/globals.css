@@ -1,0 +1,287 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-malinowy: #AC1644;
+    --color-koral: #F38080;
+    --color-granat: #2A3152;
+    --color-krem: #FDFCF8;
+    --color-krem-subtle: #F6F4ED;
+    --color-krem-card: #FAF8F1;
+    --color-szalwia: #C1C793;
+    --color-szalwia-light: #EEF3ED;
+    --color-morski: #346070;
+    --color-morski-light: #EBF2F5;
+    --color-roz-subtle: #FCEDF1;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-montserrat), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  body {
+    background-color: var(--color-krem);
+    color: var(--color-granat);
+    overflow-x: hidden;
+    max-width: 100vw;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Custom font utilities */
+.font-heading {
+  font-family: var(--font-playfair), Georgia, serif;
+}
+
+.font-sans {
+  font-family: var(--font-montserrat), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Color utility classes for consistent branding */
+.text-granat { color: #2A3152; }
+.text-malinowy { color: #AC1644; }
+.text-koral { color: #F38080; }
+.text-szalwia { color: #C1C793; }
+.text-morski { color: #346070; }
+
+.bg-krem { background-color: #FDFCF8; }
+.bg-krem-subtle { background-color: #F6F4ED; }
+.bg-krem-card { background-color: #FAF8F1; }
+.bg-granat { background-color: #2A3152; }
+.bg-malinowy { background-color: #AC1644; }
+.bg-koral { background-color: #F38080; }
+.bg-szalwia { background-color: #C1C793; }
+.bg-szalwia-light { background-color: #EEF3ED; }
+.bg-morski { background-color: #346070; }
+.bg-morski-light { background-color: #EBF2F5; }
+.bg-roz-subtle { background-color: #FCEDF1; }
+
+.border-granat\/10 { border-color: rgba(42, 49, 82, 0.1); }
+.border-granat\/15 { border-color: rgba(42, 49, 82, 0.15); }
+.border-granat\/20 { border-color: rgba(42, 49, 82, 0.2); }
+.border-malinowy\/20 { border-color: rgba(172, 22, 68, 0.2); }
+.border-malinowy\/30 { border-color: rgba(172, 22, 68, 0.3); }
+
+/* Animation for the breathing & grounding widget */
+@keyframes breatheCycle {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.animate-breathe {
+  animation: breatheCycle 7s ease-in-out infinite;
+}
+
+/* Soft glowing pulse */
+@keyframes softPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.animate-soft-pulse {
+  animation: softPulse 4s ease-in-out infinite;
+}
+
+/* Floating Lightness Circles Keyframes */
+@keyframes levitateHeavy {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(-0.5deg); }
+}
+
+@keyframes levitateMedium {
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(2px, -12px); }
+}
+
+@keyframes levitateLight {
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(-3px, -16px); }
+}
+
+@keyframes levitateAiry {
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(4px, -19px); }
+}
+
+@keyframes levitateFloat {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  50% { transform: translate(-2px, -22px) rotate(6deg); }
+}
+
+@keyframes levitateWhisper {
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(-3px, -24px); }
+}
+
+@keyframes levitateTiny {
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(3px, -26px); }
+}
+
+.animate-levitate-heavy {
+  animation: levitateHeavy 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-levitate-medium {
+  animation: levitateMedium 5.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-levitate-light {
+  animation: levitateLight 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-levitate-airy {
+  animation: levitateAiry 3.9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-levitate-float {
+  animation: levitateFloat 3.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-levitate-whisper {
+  animation: levitateWhisper 3.1s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-levitate-tiny {
+  animation: levitateTiny 2.7s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Hero Entrance Animations */
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes heroLiftFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroWaveDraw {
+  0% {
+    stroke-dashoffset: 140;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.animate-hero-eyebrow {
+  animation: heroFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.animate-hero-intro {
+  animation: heroFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+
+.animate-hero-heading {
+  animation: heroLiftFadeIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+}
+
+.animate-hero-wave {
+  stroke-dasharray: 140;
+  animation: heroWaveDraw 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both;
+}
+
+.animate-hero-details {
+  animation: heroFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.05s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-eyebrow,
+  .animate-hero-intro,
+  .animate-hero-heading,
+  .animate-hero-details {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .animate-hero-wave {
+    animation: none !important;
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+
+/* Czytelność: pełniejszy tekst Montserrat */
+body {
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.65;
+}
+strong, b { font-weight: 700; }
+
+/* Przyciski CTA: ciepły połysk i delikatne bicie serca przy najechaniu */
+.cta-warm {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: linear-gradient(135deg, #C02452 0%, #AC1644 55%, #96123B 100%);
+  box-shadow: 0 10px 24px -8px rgba(172, 22, 68, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+.cta-warm::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.cta-warm:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -10px rgba(172, 22, 68, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.cta-warm:hover::after {
+  transition: transform 0.9s ease;
+  transform: translateX(120%);
+}
+.cta-warm:active { transform: translateY(0); }
+.cta-warm:focus-visible { outline: 3px solid #F38080; outline-offset: 3px; }
+
+@keyframes ctaHeartbeat {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.18); }
+  40% { transform: scale(1); }
+  60% { transform: scale(1.12); }
+}
+.cta-warm:hover .cta-heart { animation: ctaHeartbeat 1.1s ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-warm, .cta-warm:hover { transform: none; }
+  .cta-warm:hover::after { transition: none; transform: translateX(-120%); }
+  .cta-warm:hover .cta-heart { animation: none; }
+}
