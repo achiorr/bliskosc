@@ -1,3 +1,8 @@
+/**
+ * NIE JEST uzywane na stronie. To zrodlo eksportu okladki:
+ * renderuje grafike, z ktorej powstalo /public/images/okladka-przewodnik.jpg.
+ * Zmieniasz okladke -> zmien tu, wyeksportuj ponownie i podmien plik .jpg.
+ */
 /* eslint-disable @next/next/no-img-element */
 import React from "react";
 

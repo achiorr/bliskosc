@@ -31,7 +31,7 @@ export const trackCheckoutClick = (params: CheckoutParams) => {
   if (typeof window !== "undefined" && typeof window.fbq === "function") {
     window.fbq("track", "AddToCart", {
       content_name: params.name,
-      content_category: "Warsztaty",
+      content_category: "Ebook",
       content_ids: [params.id],
       content_type: "product",
       value: params.price,
@@ -40,7 +40,7 @@ export const trackCheckoutClick = (params: CheckoutParams) => {
 
     window.fbq("track", "InitiateCheckout", {
       content_name: params.name,
-      content_category: "Warsztaty",
+      content_category: "Ebook",
       content_ids: [params.id],
       content_type: "product",
       value: params.price,
@@ -57,7 +57,7 @@ export const trackCheckoutClick = (params: CheckoutParams) => {
         {
           item_id: params.id,
           item_name: params.name,
-          item_category: "Warsztaty",
+          item_category: "Ebook",
           price: params.price,
           quantity: 1,
         },
@@ -71,7 +71,7 @@ export const trackCheckoutClick = (params: CheckoutParams) => {
         {
           item_id: params.id,
           item_name: params.name,
-          item_category: "Warsztaty",
+          item_category: "Ebook",
           price: params.price,
           quantity: 1,
         },

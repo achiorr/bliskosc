@@ -92,8 +92,9 @@ export default function RootLayout({
           />
         )}
         <FacebookPixel />
-        <CookieBanner />
         {children}
+        {/* Za {children}: skip-link ma byc pierwszym przystankiem Tab, nie link w banerze. */}
+        <CookieBanner />
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { setCookieConsent, getCookieConsent } from "@/lib/pixel";
 
 export default function CookieBanner() {
@@ -19,28 +19,39 @@ export default function CookieBanner() {
     setIsVisible(false);
   };
 
-  const handleDecline = () => {
+  const handleDecline = useCallback(() => {
     setCookieConsent("denied");
     setIsVisible(false);
-  };
+  }, []);
+
+  /* Escape = odmowa. Najbezpieczniejszy domyslny wybor, jesli ktos chce to po prostu zamknac. */
+  useEffect(() => {
+    if (!isVisible) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") handleDecline();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isVisible, handleDecline]);
 
   if (!isVisible) {
     return null;
   }
 
   return (
+    /* Nie dialog: nie zabieramy fokusu i nie blokujemy strony. role="dialog" bez pulapki
+       fokusu obiecywal modalnosc, ktorej tu nie ma — i nie chcemy jej na stronie,
+       ktorej cala postawa to brak presji. Region z etykieta opisuje stan faktyczny.
+       Zadokowany pasek pelnej szerokosci zamiast plywajacej karty: przy 1440x900
+       karta zaslaniala przycisk w hero (y 662-880 vs przycisk 660-733). */
     <aside
-      role="dialog"
+      role="region"
       aria-label="Zgoda na pliki cookies"
-      className="fixed bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-md z-[100] rounded-2xl sm:rounded-3xl border border-[#2A3152]/15 bg-[#FDFCF8] p-5 sm:p-6 shadow-[0_10px_35px_rgba(42,49,82,0.18)] backdrop-blur-xs transition-all duration-300"
+      className="fixed bottom-0 left-0 right-0 z-[100] border-t border-[#2A3152]/15 bg-[#FDFCF8]/98 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(42,49,82,0.14)] backdrop-blur-md"
     >
-      <div className="flex flex-col gap-3">
-        <h3 className="font-heading text-lg sm:text-xl font-bold text-[#2A3152]">
-          Szanujemy Twoją prywatność
-        </h3>
-
-        <p className="font-sans text-xs sm:text-sm text-[#2A3152]/80 leading-relaxed">
-          Używamy plików cookies i podobnych technologii do analizy ruchu (Google Analytics / Google Ads) oraz dopasowania treści marketingowych (Meta Pixel). Możesz zaakceptować wszystkie zgody lub je odrzucić. Więcej informacji znajdziesz w naszej{" "}
+      <div className="mx-auto flex max-w-6xl flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <p className="font-sans text-xs sm:text-[13px] text-[#2A3152]/80 leading-relaxed">
+          Używamy cookies do analizy ruchu (Google Analytics, Google Ads) i dopasowania treści marketingowych (Meta Pixel). Szczegóły w{" "}
           <a
             href="https://szczesliwi-razem.pl/polityka-prywatnosci"
             target="_blank"
@@ -52,18 +63,18 @@ export default function CookieBanner() {
           .
         </p>
 
-        <div className="flex items-center gap-2.5 pt-1.5 mt-1">
+        <div className="flex shrink-0 items-center gap-2.5">
           <button
             type="button"
             onClick={handleAccept}
-            className="flex-1 rounded-xl bg-[#AC1644] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#FDFCF8] shadow-sm hover:brightness-90 active:scale-98 transition-all cursor-pointer text-center"
+            className="flex-1 sm:flex-none inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#AC1644] px-5 py-3 text-sm font-semibold text-[#FDFCF8] shadow-sm hover:brightness-90 active:scale-98 transition-all cursor-pointer"
           >
             Akceptuję
           </button>
           <button
             type="button"
             onClick={handleDecline}
-            className="flex-1 rounded-xl border border-[#2A3152]/20 bg-transparent px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#2A3152] hover:bg-[#2A3152]/5 active:scale-98 transition-all cursor-pointer text-center"
+            className="flex-1 sm:flex-none inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#2A3152]/20 bg-transparent px-5 py-3 text-sm font-semibold text-[#2A3152] hover:bg-[#2A3152]/5 active:scale-98 transition-all cursor-pointer"
           >
             Odrzucam
           </button>
