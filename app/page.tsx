@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowRight, Check, ChevronDown, Mail } from "lucide-react";
 import { trackCheckoutClick, trackCtaClick, trackFaqOpen } from "@/lib/pixel";
@@ -9,8 +9,8 @@ import { ChatStory, HeroGuideMockup, StepArt, BonusArt, EbookToc, FirstStepPhone
 /* ===== Oferta ===== */
 const PRICE = 97;
 const PRICE_LABEL = `${PRICE} zł`;
-const CHECKOUT_URL = "#"; // TODO: link do koszyka
-const PRODUCT_ID = "TODO"; // TODO: ID produktu w sklepie
+const CHECKOUT_URL = "https://edu.5kamieni.pl/zamowienie/?add-to-cart=45914&price-id=1";
+const PRODUCT_ID = "45914";
 const PRODUCT_NAME = "24 dni do większej bliskości – przewodnik po bliskości + pakiet materiałów";
 
 /* ===== Drobne klocki ===== */
@@ -26,16 +26,51 @@ function Em({ children }: { children: React.ReactNode }) {
   return <em className="text-[#AC1644]">{children}</em>;
 }
 
-function CtaButton({ label, href = "#oferta", onClick, full = false }: { label: string; href?: string; onClick?: () => void; full?: boolean }) {
+/* Jeden gradient = jedno miejsce, w którym się płaci.
+   Wariant wymusza href, etykietę i zdarzenie, więc nie da się zrobić przycisku,
+   który wygląda jak zakup, a tylko przewija — ani odwrotnie. */
+type CtaVariant = "buy" | "jump";
+
+const CTA_LABEL: Record<CtaVariant, string> = {
+  buy: "Kupuję przewodnik i bonusy",
+  jump: "Zobacz pakiet",
+};
+
+const CTA_LABEL_SHORT: Record<CtaVariant, string> = {
+  buy: "Kupuję",
+  jump: "Zobacz pakiet",
+};
+
+function ctaHref(variant: CtaVariant) {
+  return variant === "buy" ? CHECKOUT_URL : "#oferta";
+}
+
+function ctaTrack(variant: CtaVariant, where: string) {
+  return variant === "buy"
+    ? () => trackCheckoutClick({ name: PRODUCT_NAME, price: PRICE, id: PRODUCT_ID })
+    : () => trackCtaClick(where);
+}
+
+function ctaClasses(variant: CtaVariant) {
+  return variant === "buy"
+    ? "cta-warm text-[#FDFCF8]"
+    : "border-2 border-[#2A3152] text-[#2A3152] transition-colors hover:bg-[#2A3152] hover:text-[#FDFCF8]";
+}
+
+function CtaButton({ variant, where, full = false, id }: { variant: CtaVariant; where: string; full?: boolean; id?: string }) {
+  const buy = variant === "buy";
   return (
     <a
-      href={href}
-      onClick={onClick}
-      className={`cta-warm group inline-flex items-center gap-4 rounded-xl px-6 py-3 text-[#FDFCF8] justify-center ${full ? "w-full" : ""}`}
+      id={id}
+      href={ctaHref(variant)}
+      onClick={ctaTrack(variant, where)}
+      className={`group inline-flex min-h-[44px] items-center justify-center gap-4 rounded-xl px-6 py-3 ${ctaClasses(variant)} ${full ? "w-full" : ""}`}
     >
       <span className="flex flex-col items-center leading-tight text-center">
-        <span className="font-semibold text-base sm:text-lg">{label}</span>
-        <span className="text-xs sm:text-[13px] text-[#FDFCF8]/85">Cały pakiet za {PRICE_LABEL}</span>
+        <span className="font-semibold text-base sm:text-lg">{CTA_LABEL[variant]}</span>
+        <span className={`text-xs sm:text-[13px] ${buy ? "text-[#FDFCF8]/85" : "text-[#2A3152]/75 group-hover:text-[#FDFCF8]/85"}`}>
+          Cały pakiet za {PRICE_LABEL}
+        </span>
       </span>
       <ArrowRight className="ml-1 w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" />
     </a>
@@ -55,11 +90,68 @@ function Reassure({ center = true }: { center?: boolean }) {
   );
 }
 
-function Cta({ where, label = "Chcę być bliżej", center = true }: { where: string; label?: string; center?: boolean }) {
+function Cta({ where, center = true }: { where: string; center?: boolean }) {
   return (
     <div className={`flex flex-col gap-3 mt-10 ${center ? "items-center" : "items-center sm:items-start"}`}>
-      <CtaButton label={label} onClick={() => trackCtaClick(where)} />
+      <CtaButton variant="jump" where={where} />
       <Reassure center={center} />
+    </div>
+  );
+}
+
+/* Stały pasek zakupu na mobile: strona ma ~31 ekranów, więc oferta musi być pod ręką.
+   Dopóki nikt nie widział karty oferty, pasek do niej prowadzi; później kupuje. */
+function MobileBuyBar({ offerSeen, offerVisible }: { offerSeen: boolean; offerVisible: boolean }) {
+  const [scrolled, setScrolled] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 700);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  /* Stopka sama dowiaduje się, ile miejsca zarezerwować — żadnej sztywnej wartości. */
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const sync = () => root.style.setProperty("--mobile-bar-h", `${el.offsetHeight}px`);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--mobile-bar-h");
+    };
+  }, []);
+
+  /* Przy samej karcie oferty pasek milczy: prawdziwy przycisk jest na ekranie. */
+  const show = scrolled && !offerVisible;
+  const variant: CtaVariant = offerSeen ? "buy" : "jump";
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden={!show}
+      className={`md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[#2A3152]/10 bg-[#FDFCF8]/95 backdrop-blur-md px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(42,49,82,0.08)] transition-transform duration-300 ${show ? "translate-y-0" : "translate-y-full pointer-events-none"}`}
+    >
+      <div className="flex items-center gap-3">
+        <div className="shrink-0">
+          <div className="font-heading font-extrabold text-xl leading-none">{PRICE_LABEL}</div>
+          <div className="text-[11px] leading-tight text-[#2A3152]/85">płatność jednorazowa</div>
+        </div>
+        <a
+          href={ctaHref(variant)}
+          onClick={ctaTrack(variant, "mobile-bar")}
+          tabIndex={show ? 0 : -1}
+          className={`group flex-1 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold ${ctaClasses(variant)}`}
+        >
+          {CTA_LABEL_SHORT[variant]}
+          <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
+        </a>
+      </div>
     </div>
   );
 }
@@ -110,6 +202,7 @@ const more = [
 ];
 
 const inside: React.ReactNode[] = [
+  <><strong>Start w 5 krokach</strong> – możecie zacząć dziś, bez czytania całości</>,
   <><strong>24 dni codziennych praktyk</strong> – 72 propozycje do wyboru</>,
   <><strong>Koło bliskości</strong> na start i po 24 dniach – żeby zobaczyć, czego potrzebujecie</>,
   <><strong>Wiedza psychologiczna</strong> o tym, co buduje bliskość, a co ją czasem utrudnia</>,
@@ -119,10 +212,11 @@ const inside: React.ReactNode[] = [
 ];
 
 const bonuses: { t: string; s: string; d: React.ReactNode }[] = [
-  { t: "Żebyście nie musieli pamiętać o kolejnej rzeczy", s: "Codzienne przypomnienia w kalendarzu telefonu.", d: <>Wybieracie dzień rozpoczęcia i godzinę przypomnienia, a wszystkie 24 praktyki pojawiają się w Waszym kalendarzu. Każdego dnia dostajecie powiadomienie wraz z trzema propozycjami aktywności. Nie musicie nawet otwierać przewodnika.</> },
+  { t: "Żebyście nie musieli pamiętać o kolejnej rzeczy", s: "Codzienne przypomnienia w kalendarzu telefonu.", d: <>Wybieracie dzień rozpoczęcia i godzinę przypomnienia, a wszystkie 24 praktyki pojawiają się w Waszym kalendarzu. Każdego dnia dostajecie powiadomienie wraz z trzema propozycjami aktywności. Możecie też dorzucić przypomnienie o kole bliskości – dzień przed startem i po dniu 24. Każde z Was dodaje kalendarz u siebie, więc sygnał dostajecie oboje o tej samej porze.</> },
   { t: "Żeby bliskość nie ginęła w codzienności", s: "Cztery tapety na telefon.", d: <>Dotyk, wdzięczność, obecność i wspólna radość. Małe wizualne przypomnienia o tym, czemu chcecie poświęcać więcej uwagi w swoim związku. Za każdym razem, kiedy sięgacie po telefon.</> },
-  { t: "Żebyście mogli lepiej zrozumieć siebie", s: "Zeszyt ćwiczeń „Zajrzyj do swojego plecaka”.", d: <>Jak prosicie o bliskość? Jak przyjmujecie miłość? Co utrudnia Wam odsłanianie się przed drugą osobą? Przygotowaliśmy dodatkowe ćwiczenia dla tych z Was, którzy chcą pójść trochę głębiej. Bez presji, we własnym tempie.</> },
-  { t: "Żeby bliskość była też wspólną zabawą", s: "Karty do wspólnej pracy do wydrukowania.", d: <>Bingo bliskości, karteczki i etykieta na słoik wdzięczności, dwa koła bliskości i karta „Nasz plan bliskości”. Wydrukujecie je w domu i będziecie mieć bliskość dosłownie pod ręką.</> },
+  { t: "Żebyście mogli lepiej zrozumieć siebie", s: "Zeszyt ćwiczeń „Zajrzyj do swojego plecaka”.", d: <>Jak prosicie o bliskość? Jak przyjmujecie miłość? Co utrudnia Wam odsłanianie się przed drugą osobą? Dwanaście ćwiczeń na 31 stronach dla tych z Was, którzy chcą pójść trochę głębiej. Dostajecie dwie wersje: do wydrukowania i do wypełnienia na ekranie. Bez presji, we własnym tempie.</> },
+  { t: "Żeby bliskość była też wspólną zabawą", s: "Pakiet do druku.", d: <>Trzy karty bingo – bliskościowe, słów i przygód. Do tego etykiety i karteczki do słoika wdzięczności, dwa koła bliskości (na dzień 0 i po dniu 24) oraz karta „Nasz plan bliskości”. Dziesięć stron A4, które wydrukujecie w domu.</> },
+  { t: "Żeby nie trzeba było nic otwierać", s: "Wszystkie 24 praktyki na kartach do druku.", d: <>Każdy dzień z trzema wersjami do wyboru, zebrany na kartach. Powieście je na lodówce albo przy lustrze i odhaczajcie to, co już za Wami. Czasem to wystarczy, żeby praktyka się wydarzyła – bez sięgania po telefon i bez otwierania przewodnika.</> },
 ];
 
 const faqs = [
@@ -131,26 +225,52 @@ const faqs = [
   { q: "Czy mój partner musi się zgodzić na całe 24 dni?", a: "Nie. Wiele praktyk możesz zacząć sam lub sama, zapraszając drugą osobę do kontaktu bez naciskania. W przewodniku podpowiadamy, jak to zaproponować, np. „Znalazłam coś, co chciałabym z Tobą sprawdzić. To kilka minut dziennie. Spróbujesz ze mną?”." },
   { q: "Czy to dla nas, jeśli mamy dobry związek?", a: "Jak najbardziej. Bliskość warto pielęgnować także wtedy, kiedy jest Wam ze sobą dobrze. Przewodnik pomoże wprowadzić do codzienności więcej czułości, lekkości i przyjemności." },
   { q: "Czy możemy korzystać z przewodnika, jeśli często się kłócimy?", a: "Jeśli czujecie się ze sobą bezpiecznie, praktyki mogą wspierać kontakt także w trudniejszym okresie. I jednocześnie przewodnik nie zastępuje terapii par. Jeśli w relacji jest przemoc albo lęk przed drugą osobą, najważniejsze jest bezpieczeństwo i odpowiednie wsparcie – na końcu przewodnika piszemy, gdzie go szukać." },
-  { q: "Czy musimy coś dokupić?", a: "Nie. Większość praktyk nie wymaga przygotowań. Przyda się słoik albo pudełko, karteczki i długopis." },
+  { q: "Czy musimy coś dokupić?", a: "Nie. Większość praktyk nie wymaga przygotowań. Przyda się słoik albo pudełko, karteczki i długopis. Drukarka nie jest konieczna – koło bliskości i plan możecie wypełnić na ekranie albo przerysować na kartkę, a zeszyt ćwiczeń ma osobną wersję do wypełniania na komputerze." },
+  { q: "W jakiej formie dostajemy materiały?", a: "Wszystko w PDF-ach, poza kalendarzem i tapetami. Sam przewodnik przychodzi w trzech wersjach: na ekran, do druku i na telefon – ta ostatnia ma wąskie strony i większą czcionkę, więc czyta się ją bez powiększania. Kalendarz przypomnień dodajecie do telefonu jednym plikiem, a tapety to cztery zwykłe obrazki." },
   { q: "Kiedy możemy zacząć?", a: "Kiedy chcecie. Materiały dostajecie mailem zaraz po zakupie i zaczynacie w wybranym przez siebie momencie." },
 ];
 
 export default function Home() {
   const [open, setOpen] = useState<number | null>(null);
   const [tocOpen, setTocOpen] = useState(false);
+  const [offerSeen, setOfferSeen] = useState(false);
+  const [offerVisible, setOfferVisible] = useState(false);
+
+  /* Obserwujemy sam przycisk zakupu, nie całą sekcję: sekcja jest wyższa niż okno,
+     więc próg ułamkowy nigdy nie trafia tam, gdzie trzeba. Przycisk na ekranie =
+     stały pasek milczy; przycisk już widziany = pasek prowadzi prosto do kasy. */
+  useEffect(() => {
+    const el = document.getElementById("kup-teraz");
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setOfferVisible(entry.isIntersecting);
+        if (entry.isIntersecting) setOfferSeen(true);
+      },
+      { threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#FDFCF8] text-[#2A3152] overflow-x-hidden">
+    <>
+      <a
+        href="#tresc"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:rounded-xl focus:bg-[#2A3152] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[#FDFCF8]"
+      >
+        Przejdź do treści
+      </a>
       <div className="h-1 bg-[#AC1644]" />
 
       {/* Nawigacja */}
       <header className="sticky top-0 z-50 bg-[#FDFCF8]/95 backdrop-blur-md border-b border-[#2A3152]/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <a href="#" className="flex flex-col">
-            <span className="font-heading font-bold text-base sm:text-xl leading-none">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex items-center justify-between gap-3 sm:gap-4">
+          <a href="#" aria-label="24 dni do większej bliskości — początek strony" className="flex min-w-0 flex-col">
+            <span className="font-heading font-bold text-sm sm:text-xl leading-tight">
               24 dni do większej <Em>bliskości</Em>
             </span>
-            <span className="text-[11px] text-[#2A3152]/85 tracking-wide">Szczęśliwi Razem</span>
+            <span className="hidden sm:block text-[11px] text-[#2A3152]/85 tracking-wide">Szczęśliwi Razem</span>
           </a>
           <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#2A3152]">
             <a href="#w-srodku" className="hover:text-[#AC1644]">Co zawiera</a>
@@ -160,15 +280,18 @@ export default function Home() {
             <a href="#o-nas" className="hover:text-[#AC1644]">O nas</a>
             <a href="#faq" className="hover:text-[#AC1644]">Pytania</a>
           </nav>
+          {/* Ukryty na mobile: tam rolę stałego CTA pełni MobileBuyBar, żeby nie było dwóch naraz. */}
           <a
-            href="#oferta"
-            onClick={() => trackCtaClick("navbar")}
-            className="cta-warm group shrink-0 inline-flex items-center gap-2 rounded-lg px-4 sm:px-5 py-2.5 text-sm font-semibold text-[#FDFCF8]"
+            href={ctaHref(offerSeen ? "buy" : "jump")}
+            onClick={ctaTrack(offerSeen ? "buy" : "jump", "navbar")}
+            className={`group hidden md:inline-flex shrink-0 min-h-[44px] items-center gap-2 rounded-lg px-4 sm:px-5 py-2.5 text-sm font-semibold ${ctaClasses(offerSeen ? "buy" : "jump")}`}
           >
-            Chcę spróbować · {PRICE_LABEL}
+            {CTA_LABEL_SHORT[offerSeen ? "buy" : "jump"]} · {PRICE_LABEL}
           </a>
         </div>
       </header>
+
+      <main id="tresc" tabIndex={-1} className="min-h-screen flex flex-col bg-[#FDFCF8] text-[#2A3152] scroll-mt-20 focus:outline-none">
 
       {/* 1. Obietnica + wizualizacja produktu (hero) */}
       <section className="relative overflow-hidden py-14 sm:py-20 bg-gradient-to-b from-[#FDFCF8] via-[#FAF8F1] to-[#EEF3ED]/50 border-b border-[#2A3152]/10">
@@ -186,13 +309,13 @@ export default function Home() {
               <p className="font-semibold text-[#2A3152]">Bez planowania. Bez szukania pomysłów. W Waszym tempie.</p>
             </div>
             <div className="animate-hero-details">
-              <Cta where="hero" label="Kupuję przewodnik i bonusy" center={false} />
+              <Cta where="hero" center={false} />
             </div>
             <div className="animate-hero-details flex flex-wrap justify-center lg:justify-start gap-2 mt-6 text-sm font-semibold">
               {[
                 ["1 praktyka dziennie", T.teal],
                 ["3 wersje do wyboru", T.szalwia],
-                ["4 bonusy", T.koral],
+                ["5 bonusów", T.koral],
               ].map(([t, tone]) => (
                 <span key={t as string} className="rounded-full px-3.5 py-1.5" style={{ background: (tone as Tone).tint, color: "#2A3152", boxShadow: `inset 0 0 0 1px ${(tone as Tone).solid}` }}>
                   {t as string}
@@ -304,7 +427,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 10. Co zawiera przewodnik: 1) przewodnik + spis treści, 2) cztery bonusy */}
+      {/* 10. Co zawiera przewodnik: 1) przewodnik + spis treści, 2) pięć bonusów */}
       <section id="w-srodku" className="py-16 sm:py-24 bg-[#FAF8F1] border-b border-[#2A3152]/10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -312,7 +435,7 @@ export default function Home() {
               Co zawiera <Em>przewodnik</Em>?
             </H2>
             <p className="mt-4 text-base sm:text-lg text-[#2A3152]">
-              Dostajecie pakiet materiałów: przewodnik po bliskości i cztery bonusy, które pomagają z niego korzystać na co dzień.
+              Dostajecie pakiet materiałów: przewodnik po bliskości i pięć bonusów, które pomagają z niego korzystać na co dzień.
             </p>
           </div>
 
@@ -324,7 +447,7 @@ export default function Home() {
                   <Image src="/images/okladka-przewodnik.jpg" alt="Okładka: 24 dni do większej bliskości. Praktyczny przewodnik po bliskości dla par" width={1726} height={2590} className="w-full h-auto" />
                   <span className="absolute inset-y-0 left-0 w-[5%] bg-gradient-to-r from-[#2A3152]/20 to-transparent" aria-hidden="true" />
                 </div>
-                <p className="mt-4 text-center text-sm font-semibold text-[#2A3152]/85">Ebook PDF · 64 strony</p>
+                <p className="mt-4 text-center text-sm font-semibold text-[#2A3152]/85">Ebook PDF · 78 stron</p>
               </div>
               <div>
                 <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#AC1644] mb-2">
@@ -335,6 +458,31 @@ export default function Home() {
                 <p className="text-[#2A3152] leading-relaxed mb-6">
                   To serce pakietu. Prowadzi Was przez 24 dni krok po kroku: najpierw krótko wyjaśnia, co buduje bliskość, a co ją utrudnia, a potem każdego dnia podsuwa jedną praktykę w trzech wersjach. Dzięki temu wiecie, co zrobić, nawet w najbardziej zabiegany dzień.
                 </p>
+
+                {/* Trzy wersje pliku: ta sama treść, trzy sposoby czytania. */}
+                <div className="mb-6 rounded-2xl bg-[#FAF8F1] border border-[#2A3152]/10 p-4 sm:p-5">
+                  <p className="text-sm font-semibold text-[#2A3152] mb-3">
+                    Ten sam przewodnik w <Em>trzech wersjach</Em> – czytacie tak, jak Wam wygodnie:
+                  </p>
+                  <ul className="grid sm:grid-cols-3 gap-3">
+                    {[
+                      { t: "Na ekran", d: "Do czytania na laptopie i tablecie.", tone: T.teal },
+                      { t: "Do druku", d: "Jeśli wolicie papier i notatki na marginesie.", tone: T.szalwia },
+                      { t: "Na telefon", d: "Wąskie strony, duża czcionka. Bez powiększania.", tone: T.koral },
+                    ].map((v) => (
+                      <li key={v.t} className="rounded-xl bg-white p-3 border border-[#2A3152]/10">
+                        <span
+                          className="inline-block rounded-full px-2.5 py-1 text-xs font-bold uppercase tracking-wider mb-1.5"
+                          style={{ background: v.tone.tint, color: "#2A3152", boxShadow: `inset 0 0 0 1px ${v.tone.solid}` }}
+                        >
+                          {v.t}
+                        </span>
+                        <p className="text-sm text-[#2A3152]/85 leading-snug">{v.d}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
                 <p className="text-sm font-semibold text-[#2A3152]/85 mb-3">W środku znajdziecie:</p>
                 <ul className="grid gap-3">
                   {inside.map((t, i) => (
@@ -363,7 +511,7 @@ export default function Home() {
             )}
           </div>
 
-          {/* 2. Cztery bonusy */}
+          {/* 2. Pięć bonusów */}
           <div className="mt-16 sm:mt-20">
             <div className="text-center max-w-2xl mx-auto mb-10">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#AC1644] mb-2">
@@ -371,14 +519,14 @@ export default function Home() {
                 Część 2
               </div>
               <h3 className="font-heading font-bold text-2xl sm:text-4xl">Żeby dobre chęci nie zginęły w <Em>codziennym biegu</Em></h3>
-              <p className="mt-3 text-[#2A3152]">Wiemy, że w codziennym biegu łatwo zapomnieć nawet o tym, co jest dla nas ważne. Dlatego oprócz przewodnika przygotowaliśmy dla Was cztery dodatkowe narzędzia, które pomogą Wam pamiętać o bliskości, wprowadzać wiedzę w życie i lepiej rozumieć siebie nawzajem.</p>
+              <p className="mt-3 text-[#2A3152]">Wiemy, że w codziennym biegu łatwo zapomnieć nawet o tym, co jest dla nas ważne. Dlatego oprócz przewodnika przygotowaliśmy dla Was pięć dodatkowych narzędzi, które pomogą Wam pamiętać o bliskości, wprowadzać wiedzę w życie i lepiej rozumieć siebie nawzajem.</p>
             </div>
             <div className="grid sm:grid-cols-2 gap-6">
               {bonuses.map((b, i) => (
                 <div key={b.t} className="rounded-3xl bg-white p-4 sm:p-5 shadow-sm border border-[#2A3152]/10">
                   <BonusArt i={i} />
                   <div className="mt-5 px-1">
-                    <span className="inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider mb-2" style={{ background: cycle[i].tint, color: cycle[i].solid === "#C1C793" || cycle[i].solid === "#F38080" ? "#2A3152" : cycle[i].solid }}>
+                    <span className="inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider mb-2" style={{ background: cycle[i % 4].tint, color: cycle[i % 4].solid === "#C1C793" || cycle[i % 4].solid === "#F38080" ? "#2A3152" : cycle[i % 4].solid }}>
                       Bonus {i + 1}
                     </span>
                     <h4 className="font-heading font-bold text-2xl mb-2">{b.t}</h4>
@@ -389,7 +537,7 @@ export default function Home() {
               ))}
             </div>
           </div>
-          <Cta where="bonusy" label="Chcę przewodnik z bonusami" />
+          <Cta where="bonusy" />
         </div>
       </section>
 
@@ -519,7 +667,7 @@ export default function Home() {
             <div className="order-1 md:order-2">
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#AC1644] mb-2">Przykładowy dzień z przewodnika</div>
               <h3 className="font-heading font-bold text-3xl mb-4">Dzień 6 · Wdzięczność</h3>
-              <p className="mb-5 text-[#2A3152] leading-relaxed rounded-2xl bg-white border-l-4 border-[#346070] px-4 py-3">
+              <p className="mb-5 text-[#2A3152] leading-relaxed rounded-2xl bg-[#EBF2F5] px-4 py-3" style={{ boxShadow: "inset 0 3px 0 #346070" }}>
                 Wdzięczność to dostrzeganie tego, co dobre w drugiej osobie: jej starań, drobnych gestów i tego, za co ją cenicie. W codziennym biegu łatwo przestać mówić o tym na głos. Dziś dajecie sobie nawzajem znać, że to widzicie.
               </p>
               <div className="space-y-3 text-[#2A3152] leading-relaxed">
@@ -529,7 +677,7 @@ export default function Home() {
                 <p className="pt-2"><strong>Czemu to działa:</strong> większość naszych wiadomości w ciągu dnia brzmi jak „Kupisz chleb?”. Jedna wiadomość bez logistyki przypomina, że jesteście dla siebie kimś więcej niż działem zaopatrzenia.</p>
                 <p className="text-sm text-[#2A3152]/85">Tak wygląda każdy dzień: konkretna propozycja w trzech wersjach, krótkie wyjaśnienie, czemu to działa, i wskazówka, na co zwrócić uwagę.</p>
               </div>
-              <Cta where="przyklad" label="Chcę spróbować" center={false} />
+              <Cta where="przyklad" center={false} />
             </div>
           </div>
         </div>
@@ -579,7 +727,9 @@ export default function Home() {
                   "w relacji jest przemoc albo lęk przed drugą osobą – wtedy najważniejsze jest bezpieczeństwo i pomoc specjalisty",
                 ].map((t) => (
                   <li key={t} className="flex gap-3 leading-relaxed text-[#2A3152]">
-                    <span className="w-6 h-6 rounded-full border-2 border-[#F38080] shrink-0 mt-0.5" />
+                    <span aria-hidden="true" className="w-6 h-6 rounded-full bg-[#FDF0EE] text-[#AC1644] flex items-center justify-center shrink-0 mt-0.5">
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
                     {t}
                   </li>
                 ))}
@@ -597,13 +747,13 @@ export default function Home() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className="rounded-3xl bg-[#346070] p-6 sm:p-10 text-[#FDFCF8] shadow-xl shadow-[#346070]/20">
             <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
-              A jeśli tylko jedno z Was chce <em className="text-[#F38080]">zacząć</em>?
+              A jeśli tylko jedno z Was chce <em className="text-[#FBB9B9]">zacząć</em>?
             </h2>
             <div className="mt-6 space-y-4 text-base sm:text-[17px] leading-relaxed text-[#FDFCF8]">
               <p>To częstsze, niż myślisz. Nie zawsze oboje mamy taką samą ochotę na pracę nad związkiem.</p>
               <p>Możesz zacząć od siebie. Od okazania wdzięczności, większej uważności, zaproszenia na wspólny spacer czy zainteresowania tym, co dzieje się w świecie drugiej osoby. Wiele praktyk z tego przewodnika zainicjujesz samodzielnie.</p>
               <p>I jednocześnie: to nie znaczy, że cała odpowiedzialność za Waszą bliskość spoczywa na Tobie.</p>
-              <p className="font-semibold text-[#C1C793]">Masz jednak wpływ na to, co sam lub sama wnosisz do relacji. I od tego możesz zacząć.</p>
+              <p className="font-semibold text-[#EEF3ED]">Masz jednak wpływ na to, co sam lub sama wnosisz do relacji. I od tego możesz zacząć.</p>
             </div>
           </div>
         </div>
@@ -669,12 +819,13 @@ export default function Home() {
             <p className="text-sm font-semibold text-[#2A3152]/85 mb-3">W pakiecie materiałów dostajecie:</p>
             <ul className="space-y-3 text-sm sm:text-base mb-8">
               {[
-                "Przewodnik po bliskości z 24 dniami praktyk i 72 propozycjami aktywności",
+                "Przewodnik po bliskości z 24 dniami praktyk i 72 propozycjami aktywności – 78 stron w trzech wersjach: na ekran, do druku i na telefon",
                 "Koło bliskości i plan, jak kontynuować praktyki",
                 "Codzienne przypomnienia w kalendarzu telefonu",
                 "Tapety wspierające bliskość: cztery tapety na telefon",
-                "Poznaj lepiej siebie: zeszyt ćwiczeń „Zajrzyj do swojego plecaka”",
-                "Karty do wspólnej pracy do druku: bingo, słoik wdzięczności, koło bliskości, plan bliskości",
+                "Poznaj lepiej siebie: zeszyt ćwiczeń „Zajrzyj do swojego plecaka” – 12 ćwiczeń, do druku i do wypełniania na ekranie",
+                "Pakiet do druku: trzy karty bingo, słoik wdzięczności, dwa koła bliskości i plan bliskości",
+                "Wszystkie 24 praktyki na kartach do druku – na lodówkę albo przy lustrze",
               ].map((t) => (
                 <li key={t} className="flex gap-3">
                   <Check className="w-5 h-5 shrink-0 mt-0.5 text-[#3E8E5A]" strokeWidth={3} aria-hidden="true" />
@@ -686,12 +837,7 @@ export default function Home() {
               <div className="font-heading text-5xl sm:text-6xl font-extrabold">{PRICE_LABEL}</div>
               <div className="mt-1 text-sm text-[#2A3152]/85">płatność jednorazowa</div>
             </div>
-            <CtaButton
-              full
-              label="Tak, chcemy być bliżej"
-              href={CHECKOUT_URL}
-              onClick={() => trackCheckoutClick({ name: PRODUCT_NAME, price: PRICE, id: PRODUCT_ID })}
-            />
+            <CtaButton variant="buy" where="oferta" full id="kup-teraz" />
             <div className="mt-4">
               <Reassure />
             </div>
@@ -729,17 +875,28 @@ export default function Home() {
               <div key={f.q} className="rounded-2xl border border-[#2A3152]/10 bg-white">
                 <button
                   type="button"
+                  id={`faq-pytanie-${i}`}
                   aria-expanded={open === i}
+                  aria-controls={`faq-odpowiedz-${i}`}
                   onClick={() => {
                     if (open !== i) trackFaqOpen(f.q);
                     setOpen(open === i ? null : i);
                   }}
-                  className="w-full p-5 text-left flex justify-between items-center gap-4"
+                  className="w-full p-5 text-left flex justify-between items-center gap-4 cursor-pointer"
                 >
                   <span className="font-heading font-bold text-lg">{f.q}</span>
                   <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${open === i ? "rotate-180 text-[#AC1644]" : ""}`} />
                 </button>
-                {open === i && <p className="px-5 pb-5 text-[#2A3152] leading-relaxed">{f.a}</p>}
+                {open === i && (
+                  <p
+                    id={`faq-odpowiedz-${i}`}
+                    role="region"
+                    aria-labelledby={`faq-pytanie-${i}`}
+                    className="px-5 pb-5 text-[#2A3152] leading-relaxed"
+                  >
+                    {f.a}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -749,6 +906,22 @@ export default function Home() {
               jestesmy@szczesliwi-razem.pl
             </a>
           </p>
+
+          {/* Obiekcje rozbrojone — oferta znowu w zasięgu, bez przewijania w górę. */}
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-[#AC1644]/25 bg-white p-5 sm:p-6">
+            <div className="text-center sm:text-left">
+              <div className="font-heading font-bold text-lg leading-tight">Macie odpowiedzi. Reszta jest prosta.</div>
+              <div className="mt-1 text-sm text-[#2A3152]/85">Cały pakiet za {PRICE_LABEL} · płatność jednorazowa</div>
+            </div>
+            <a
+              href={ctaHref("jump")}
+              onClick={ctaTrack("jump", "faq")}
+              className={`group w-full sm:w-auto shrink-0 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold ${ctaClasses("jump")}`}
+            >
+              {CTA_LABEL.jump}
+              <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" />
+            </a>
+          </div>
         </div>
       </section>
 
@@ -764,7 +937,7 @@ export default function Home() {
               Pierwszy możecie zrobić <strong>już jutro rano</strong>. Jedno przytulenie, zanim któreś z Was sięgnie po telefon. Tyle wystarczy, żeby zacząć.
             </p>
             <div className="flex justify-center md:justify-start">
-              <Cta center={false} where="final" label="Robimy pierwszy krok" />
+              <Cta center={false} where="final" />
             </div>
             <div className="mt-10 flex items-center justify-center md:justify-start gap-4">
               <Image
@@ -786,14 +959,34 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="bg-[#2A3152] text-[#FDFCF8]/80 py-8 text-xs">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between gap-3 text-center sm:text-left">
-          <span>© {new Date().getFullYear()} Szczęśliwi Razem — Urszula i Krzysztof Głowaccy</span>
-          <a href="https://szczesliwi-razem.pl" className="hover:text-[#F38080]">
-            szczesliwi-razem.pl
-          </a>
+      </main>
+
+      <MobileBuyBar offerSeen={offerSeen} offerVisible={offerVisible} />
+
+      <footer className="bg-[#2A3152] text-[#FDFCF8]/80 py-10 pb-[calc(var(--mobile-bar-h,0px)+2rem)] md:pb-10 text-xs">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+          <nav aria-label="Informacje prawne" className="flex flex-wrap justify-center sm:justify-start gap-x-5 gap-y-2 font-semibold">
+            <a href="https://edu.5kamieni.pl/regulamin" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#F38080]">
+              Regulamin
+            </a>
+            <a href="https://szczesliwi-razem.pl/polityka-prywatnosci" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#F38080]">
+              Polityka prywatności
+            </a>
+            <a href="mailto:jestesmy@szczesliwi-razem.pl" className="underline underline-offset-2 hover:text-[#F38080]">
+              Kontakt
+            </a>
+          </nav>
+          <p className="text-center sm:text-left leading-relaxed text-[#FDFCF8]/75">
+            Sprzedawca: 5 Kamieni – Pracownia Rozwoju, ul. Czesława Miłosza 33, 60-461 Poznań · NIP 5862091581 · REGON 302699727
+          </p>
+          <div className="flex flex-col sm:flex-row justify-between gap-3 border-t border-[#FDFCF8]/15 pt-5 text-center sm:text-left">
+            <span suppressHydrationWarning>© {new Date().getFullYear()} Szczęśliwi Razem — Urszula i Krzysztof Głowaccy</span>
+            <a href="https://szczesliwi-razem.pl" className="hover:text-[#F38080]">
+              szczesliwi-razem.pl
+            </a>
+          </div>
         </div>
       </footer>
-    </main>
+    </>
   );
 }

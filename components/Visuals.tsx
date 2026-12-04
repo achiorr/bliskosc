@@ -12,7 +12,7 @@ const SZALWIA = "#C1C793";
 const TEAL = "#346070";
 
 /* ====================================================================
-   MOCKUP PAKIETU: przewodnik + 4 bonusy
+   MOCKUP PAKIETU: przewodnik + 5 bonusów
    Rozmiary w cqw, żeby kompozycja skalowała się z szerokością.
    ==================================================================== */
 
@@ -293,7 +293,7 @@ export function HeroGuideMockup() {
         </div>
 
         <span className="absolute rounded-full bg-white shadow-md whitespace-nowrap" style={{ right: "6%", bottom: "10%", zIndex: 6, fontSize: "3cqw", fontWeight: 700, color: GRANAT, padding: "1.2cqw 3cqw" }}>
-          Przewodnik <span style={{ color: MALINA }}>+ 4 bonusy</span>
+          Przewodnik <span style={{ color: MALINA }}>+ 5 bonusów</span>
         </span>
       </div>
     </div>
@@ -354,7 +354,7 @@ export function BundleMockup() {
         <Label n={1} text="Codzienne przypomnienia" style={{ left: "0%", top: "51%" }} />
         <Label n={2} text="Tapety wspierające bliskość" style={{ right: "2%", top: "52%" }} />
         <Label n={3} text="Poznaj lepiej siebie" style={{ right: "0%", top: "5%" }} />
-        <Label n={4} text="Karty do wspólnej pracy" style={{ left: "0%", top: "5%" }} />
+        <Label n={4} text="Pakiet do druku" style={{ left: "0%", top: "5%" }} />
       </div>
     </div>
   );
@@ -387,7 +387,7 @@ const WALLS = [
 
 /* Ilustracje bonusów – w tym samym stylu co mockup w hero */
 export function BonusArt({ i }: { i: number }) {
-  const bg = ["#EBF2F5", "#FCEDF1", "#EEF3ED", "#FDF0EE"][i];
+  const bg = ["#EBF2F5", "#FCEDF1", "#EEF3ED", "#FDF0EE", "#F5F1E7"][i];
   return (
     <div className="relative w-full overflow-hidden rounded-2xl" style={{ containerType: "inline-size", aspectRatio: "4 / 3", background: `radial-gradient(90% 90% at 50% 40%, #ffffff 0%, ${bg} 70%)` }}>
       {i === 0 && (
@@ -434,6 +434,85 @@ export function BonusArt({ i }: { i: number }) {
           </div>
         </>
       )}
+      {i === 4 && (
+        <>
+          {/* Arkusz w tle: sugeruje, ze kart jest wiecej niz jedna strona */}
+          <div
+            className="absolute bg-white"
+            style={{
+              width: "40%", left: "36%", top: "14%", aspectRatio: "690 / 976",
+              boxShadow: "0 1.2cqw 2.4cqw -1cqw rgba(42,49,82,.3)",
+              transform: "rotate(6deg)", zIndex: 1,
+            }}
+            aria-hidden="true"
+          />
+          {/* Arkusz na wierzchu: 24 dni jako karty do odhaczania */}
+          <div
+            className="absolute bg-white"
+            style={{
+              width: "48%", left: "7%", top: "5%", aspectRatio: "690 / 976",
+              boxShadow: "0 1.6cqw 3cqw -1cqw rgba(42,49,82,.35), 0 0.2cqw 0.5cqw rgba(42,49,82,.15)",
+              transform: "rotate(-3deg)", zIndex: 2, padding: "3cqw 2.6cqw",
+            }}
+          >
+            <div style={{ fontSize: "1.6cqw", fontWeight: 700, letterSpacing: ".12em", color: MALINA }}>
+              24 PRAKTYKI · DO DRUKU
+            </div>
+            <div style={{ display: "grid", gap: "1.1cqw", marginTop: "2cqw" }}>
+              {([
+                ["1", "Dotyk", MALINA, true],
+                ["2", "Wdzięczność", TEAL, true],
+                ["3", "Obecność", SZALWIA, true],
+                ["4", "Wspólna radość", KORAL, false],
+                ["5", "Dotyk", MALINA, false],
+                ["6", "Wdzięczność", TEAL, false],
+              ] as [string, string, string, boolean][]).map(([n, name, col, done]) => (
+                <div
+                  key={n}
+                  className="flex items-center"
+                  style={{ gap: "1.4cqw", borderLeft: `0.7cqw solid ${col}`, paddingLeft: "1.4cqw", height: "4.6cqw" }}
+                >
+                  <span className="font-heading" style={{ fontSize: "2.6cqw", fontWeight: 700, color: GRANAT, minWidth: "3cqw" }}>
+                    {n}
+                  </span>
+                  <span style={{ fontSize: "2cqw", fontWeight: 600, color: GRANAT, flex: 1 }}>{name}</span>
+                  <span
+                    className="flex items-center justify-center"
+                    style={{
+                      width: "3cqw", height: "3cqw", borderRadius: "0.6cqw",
+                      border: `0.25cqw solid ${done ? MALINA : "#C9CCD8"}`,
+                      background: done ? MALINA : "transparent",
+                      color: KREM, fontSize: "2cqw", fontWeight: 700, lineHeight: 1,
+                    }}
+                  >
+                    {done ? "✓" : ""}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* Magnes: arkusz wisi na lodowce */}
+          <div
+            className="absolute rounded-full"
+            style={{
+              width: "5.4%", aspectRatio: "1", left: "28%", top: "2%", zIndex: 3,
+              background: `radial-gradient(70% 70% at 35% 30%, #ffffff 0%, ${KORAL} 65%)`,
+              boxShadow: "0 0.6cqw 1.2cqw -0.3cqw rgba(42,49,82,.45)",
+            }}
+            aria-hidden="true"
+          />
+          <div
+            className="absolute rounded-xl shadow-lg"
+            style={{
+              right: "4%", top: "72%", width: "32%", padding: "2cqw",
+              background: GRANAT, color: KREM, transform: "rotate(4deg)", zIndex: 4,
+              fontSize: "2.2cqw", fontWeight: 600, lineHeight: 1.3,
+            }}
+          >
+            Wszystkie 24 dni na lodówce
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -452,8 +531,8 @@ export function StepArt({ i }: { i: number }) {
             </div>
           </div>
           <div className="flex flex-wrap" style={{ gap: "1.6cqw", marginTop: "4cqw" }}>
-            {["Przewodnik.pdf", "Kalendarz.ics", "Tapety.zip", "Zajrzyj do swojego plecaka.pdf", "Do druku.pdf"].map((f, k) => (
-              <span key={f} className="rounded-md" style={{ fontSize: "2.6cqw", padding: "1cqw 1.8cqw", background: [MALINA, TEAL, SZALWIA, KORAL, GRANAT][k] + "22", color: GRANAT, fontWeight: 600 }}>
+            {["Przewodnik.pdf", "Przewodnik na telefon.pdf", "Kalendarz.ics", "Tapety.zip", "Zajrzyj do swojego plecaka.pdf", "Pakiet do druku.pdf", "24 praktyki.pdf"].map((f, k) => (
+              <span key={f} className="rounded-md" style={{ fontSize: "2.6cqw", padding: "1cqw 1.8cqw", background: [MALINA, TEAL, SZALWIA, KORAL, GRANAT][k % 5] + "22", color: GRANAT, fontWeight: 600 }}>
                 {f}
               </span>
             ))}
@@ -942,11 +1021,12 @@ const TOC: { part: string; sub: string; color: string; on: string; items: [strin
     color: TEAL,
     on: KREM,
     items: [
-      ["Zanim zaczniecie", 4],
-      ["Jak korzystać z tego przewodnika", 7],
-      ["Czym jest bliskość", 9, "pięć warstw bliskości"],
-      ["Nasze podejście do bliskości", 12, "7 myśli z pracy z parami"],
-      ["Co przeszkadza być blisko", 15, "4 „kamienie w plecaku”"],
+      ["Zanim zaczniecie", 3],
+      ["Zacznijcie tutaj", 6, "start w 5 krokach"],
+      ["Jak korzystać z tego ebooka", 7],
+      ["Czym jest bliskość", 11, "pięć warstw bliskości"],
+      ["Nasze podejście do bliskości", 15, "7 myśli z pracy z parami"],
+      ["Co przeszkadza być blisko", 20, "4 „kamienie w plecaku”"],
     ],
   },
   {
@@ -955,10 +1035,10 @@ const TOC: { part: string; sub: string; color: string; on: string; items: [strin
     color: MALINA,
     on: KREM,
     items: [
-      ["Dzień 0. Koło bliskości", 19],
-      ["Cztery praktyki. Czemu to działa?", 21, "z badaniami"],
-      ["24 dni", 24, "72 propozycje"],
-      ["Po 24 dniach", 49, "plan na dłużej"],
+      ["Dzień 0. Koło bliskości", 35],
+      ["Cztery praktyki. Czemu to działa?", 37, "z badaniami"],
+      ["24 dni", 42, "72 propozycje"],
+      ["Po 24 dniach", 69, "plan na dłużej"],
     ],
   },
   {
@@ -967,9 +1047,9 @@ const TOC: { part: string; sub: string; color: string; on: string; items: [strin
     color: SZALWIA,
     on: GRANAT,
     items: [
-      ["Kiedy warto poszukać wsparcia", 51],
-      ["Aneks. Lista potrzeb i wartości", 57],
-      ["O nas i bibliografia", 60],
+      ["Co jeszcze możecie zrobić, by być bliżej?", 72, "kiedy warto poszukać wsparcia"],
+      ["Aneks. Lista potrzeb i lista wartości", 74],
+      ["O nas i bibliografia", 76],
     ],
   },
 ];
@@ -983,7 +1063,7 @@ export function EbookToc() {
           <div className="text-sm font-bold uppercase tracking-[0.2em] text-[#AC1644]">Spis treści</div>
           <h3 className="font-heading font-bold text-3xl sm:text-4xl mt-1">Jak zbudowany jest przewodnik</h3>
         </div>
-        <span className="rounded-full bg-[#2A3152] text-[#FDFCF8] px-4 py-1.5 text-sm font-bold">64 strony · PDF</span>
+        <span className="rounded-full bg-[#2A3152] text-[#FDFCF8] px-4 py-1.5 text-sm font-bold">78 stron · PDF</span>
       </div>
       <div className="grid md:grid-cols-3 gap-6 md:gap-8">
         {TOC.map((p) => (
