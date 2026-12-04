@@ -379,14 +379,6 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <Image
-            src="/images/para-razem-kanapa.jpg"
-            alt="Ula i Krzysiek uśmiechnięci na kanapie, Ula trzyma kubek, Krzysiek obejmuje ją ramieniem"
-            width={2000}
-            height={1500}
-            sizes="(min-width: 768px) 720px, 100vw"
-            className="mt-10 w-full aspect-[3/2] object-cover object-[50%_30%] rounded-3xl shadow-lg shadow-[#2A3152]/10"
-          />
           <p className="mt-10 text-center text-base sm:text-lg leading-relaxed text-[#2A3152]">
             Chcemy, żeby ten przewodnik ułatwił Wam wprowadzenie do związku nowych, dobrych nawyków. Po 24 dniach część z tych małych gestów może po prostu stać się Waszą codziennością.
           </p>
