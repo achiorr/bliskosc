@@ -26,9 +26,9 @@ function Em({ children }: { children: React.ReactNode }) {
   return <em className="text-[#AC1644]">{children}</em>;
 }
 
-/* Jeden gradient = jedno miejsce, w którym się płaci.
-   Wariant wymusza href, etykietę i zdarzenie, więc nie da się zrobić przycisku,
-   który wygląda jak zakup, a tylko przewija — ani odwrotnie. */
+/* Wariant wymusza href, etykietę i zdarzenie analityczne naraz, więc przycisk nie
+   może obiecywać czegoś innego, niż robi. Wygląd jest wspólny: wszystkie są malinowe,
+   a to, czy przewijają do pakietu, czy prowadzą do koszyka, niesie sama etykieta. */
 type CtaVariant = "buy" | "jump";
 
 const CTA_LABEL: Record<CtaVariant, string> = {
@@ -51,14 +51,13 @@ function ctaTrack(variant: CtaVariant, where: string) {
     : () => trackCtaClick(where);
 }
 
-function ctaClasses(variant: CtaVariant) {
-  return variant === "buy"
-    ? "cta-warm text-[#FDFCF8]"
-    : "border-2 border-[#2A3152] text-[#2A3152] transition-colors hover:bg-[#2A3152] hover:text-[#FDFCF8]";
+function ctaClasses(_variant: CtaVariant) {
+  // Jeden wyglad dla obu wariantow: malinowy, niezaleznie od tego, czy przycisk
+  // przewija do pakietu, czy prowadzi do koszyka.
+  return "cta-warm text-[#FDFCF8]";
 }
 
 function CtaButton({ variant, where, full = false, id }: { variant: CtaVariant; where: string; full?: boolean; id?: string }) {
-  const buy = variant === "buy";
   return (
     <a
       id={id}
@@ -68,7 +67,7 @@ function CtaButton({ variant, where, full = false, id }: { variant: CtaVariant; 
     >
       <span className="flex flex-col items-center leading-tight text-center">
         <span className="font-semibold text-base sm:text-lg">{CTA_LABEL[variant]}</span>
-        <span className={`text-xs sm:text-[13px] ${buy ? "text-[#FDFCF8]/85" : "text-[#2A3152]/75 group-hover:text-[#FDFCF8]/85"}`}>
+        <span className="text-xs sm:text-[13px] text-[#FDFCF8]/85">
           Cały pakiet za {PRICE_LABEL}
         </span>
       </span>
