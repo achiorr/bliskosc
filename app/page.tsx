@@ -347,19 +347,6 @@ export default function Home() {
           </div>
           <ChatStory />
         </div>
-        <figure className="max-w-5xl mx-auto px-4 sm:px-6 mt-12">
-          <Image
-            src="/images/para-obok-siebie.jpg"
-            alt="Ula i Krzysiek siedzą obok siebie na kanapie, ale każde patrzy w inną stronę"
-            width={2000}
-            height={1500}
-            sizes="(min-width: 1024px) 976px, 100vw"
-            className="w-full aspect-[16/9] object-cover object-[50%_35%] rounded-3xl shadow-lg shadow-[#2A3152]/10"
-          />
-          <figcaption className="mt-3 text-center text-sm text-[#2A3152]/85">
-            Obok siebie, a jednak osobno. Znamy ten stan i my.
-          </figcaption>
-        </figure>
       </section>
 
       {/* 3. Uświadomienie potrzeby: czego może być więcej */}
@@ -378,6 +365,14 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <Image
+            src="/images/para-razem-kanapa.jpg"
+            alt="Ula i Krzysiek uśmiechnięci na kanapie, Ula trzyma kubek, Krzysiek obejmuje ją ramieniem"
+            width={2000}
+            height={1500}
+            sizes="(min-width: 768px) 720px, 100vw"
+            className="mt-10 w-full aspect-[3/2] object-cover object-[50%_30%] rounded-3xl shadow-lg shadow-[#2A3152]/10"
+          />
           <p className="mt-10 text-center text-base sm:text-lg leading-relaxed text-[#2A3152]">
             Chcemy, żeby ten przewodnik ułatwił Wam wprowadzenie do związku nowych, dobrych nawyków. Po 24 dniach część z tych małych gestów może po prostu stać się Waszą codziennością.
           </p>
