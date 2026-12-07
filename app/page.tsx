@@ -182,13 +182,13 @@ const practices = [
   { name: "Dotyk", img: "/images/praktyka-dotyk.jpg", alt: "Para przytula się w kuchni", days: "Dni 1, 5, 9, 13, 17, 21", tone: T.malina, desc: "Więcej przytulania, czułości i fizycznego kontaktu. Takiego, za którym nie musi iść żadne oczekiwanie." },
   { name: "Wdzięczność", img: "/images/praktyka-wdziecznosc.jpg", alt: "Odręcznie napisane słowo love i pióro", days: "Dni 2, 6, 10, 14, 18, 22", tone: T.teal, desc: "Dostrzeganie tego, co dobre w drugiej osobie. Zauważanie jej starań i przypominanie sobie, za co ją cenimy." },
   { name: "Obecność", img: "/images/praktyka-obecnosc.jpg", alt: "Para idzie razem jesienną ścieżką w parku", days: "Dni 3, 7, 11, 15, 19, 23", tone: T.szalwia, desc: "Chwile, w których jesteście naprawdę dla siebie. Zainteresowanie tym, co dzieje się w świecie drugiej osoby." },
-  { name: "Wspólna radość", img: "/images/praktyka-radosc.jpg", alt: "Para tańczy i śmieje się w kuchni", days: "Dni 4, 8, 12, 16, 20, 24", tone: T.koral, desc: "Więcej śmiechu, spontaniczności, zabawy i przyjemności z bycia razem. Bo w związku warto też dobrze się bawić." },
+  { name: "Wspólna radość", img: "/images/praktyka-radosc.jpg", alt: "Para tańczy i śmieje się w kuchni", days: "Dni 4, 8, 12, 16, 20, 24", tone: T.koral, desc: "Śmiech i robienie czegoś razem bez żadnego powodu. Nie wszystko musi być rozmową o nas." },
 ];
 
 const versions = [
   { t: "Szybko", time: "kilka minut", d: "Na dni, kiedy naprawdę dużo się dzieje.", tone: T.koral },
-  { t: "Na spokojnie", time: "5–15 minut", d: "Kilka lub kilkanaście minut, które spędzacie razem.", tone: T.szalwia },
-  { t: "Na więcej", time: "kiedy macie ochotę", d: "Na chwile, kiedy macie trochę więcej czasu, energii i ochoty na bycie ze sobą.", tone: T.teal },
+  { t: "Na spokojnie", time: "5–15 minut", d: "Mniej, niż trwa jeden odcinek serialu.", tone: T.szalwia },
+  { t: "Na więcej", time: "kiedy macie ochotę", d: "Kiedy akurat macie na siebie czas i ochotę.", tone: T.teal },
 ];
 
 const more = [
@@ -211,11 +211,11 @@ const inside: React.ReactNode[] = [
 ];
 
 const bonuses: { t: string; s: string; d: React.ReactNode }[] = [
-  { t: "Żebyście nie musieli pamiętać o kolejnej rzeczy", s: "Codzienne przypomnienia w kalendarzu telefonu.", d: <>Wybieracie dzień rozpoczęcia i godzinę przypomnienia, a wszystkie 24 praktyki pojawiają się w Waszym kalendarzu. Każdego dnia dostajecie powiadomienie wraz z trzema propozycjami aktywności. Możecie też dorzucić przypomnienie o kole bliskości – dzień przed startem i po dniu 24. Każde z Was dodaje kalendarz u siebie, więc sygnał dostajecie oboje o tej samej porze.</> },
-  { t: "Żeby bliskość nie ginęła w codzienności", s: "Cztery tapety na telefon.", d: <>Dotyk, wdzięczność, obecność i wspólna radość. Małe wizualne przypomnienia o tym, czemu chcecie poświęcać więcej uwagi w swoim związku. Za każdym razem, kiedy sięgacie po telefon.</> },
-  { t: "Żebyście mogli lepiej zrozumieć siebie", s: "Zeszyt ćwiczeń „Zajrzyj do swojego plecaka”.", d: <>Jak prosicie o bliskość? Jak przyjmujecie miłość? Co utrudnia Wam odsłanianie się przed drugą osobą? Dwanaście ćwiczeń na 31 stronach dla tych z Was, którzy chcą pójść trochę głębiej. Dostajecie dwie wersje: do wydrukowania i do wypełnienia na ekranie. Bez presji, we własnym tempie.</> },
-  { t: "Żeby bliskość była też wspólną zabawą", s: "Pakiet do druku.", d: <>Trzy karty bingo – bliskościowe, słów i przygód. Do tego etykiety i karteczki do słoika wdzięczności, dwa koła bliskości (na dzień 0 i po dniu 24) oraz karta „Nasz plan bliskości”. Dziesięć stron A4, które wydrukujecie w domu.</> },
-  { t: "Żeby nie trzeba było nic otwierać", s: "Wszystkie 24 praktyki na kartach do druku.", d: <>Każdy dzień z trzema wersjami do wyboru, zebrany na kartach. Powieście je na lodówce albo przy lustrze i odhaczajcie to, co już za Wami. Czasem to wystarczy, żeby praktyka się wydarzyła – bez sięgania po telefon i bez otwierania przewodnika.</> },
+  { t: "Kalendarz z przypomnieniami", s: "Jedna rzecz mniej do zapamiętania.", d: <>Wybieracie dzień rozpoczęcia i godzinę przypomnienia, a wszystkie 24 praktyki pojawiają się w Waszym kalendarzu. Każdego dnia dostajecie powiadomienie wraz z trzema propozycjami aktywności. Możecie też dorzucić przypomnienie o kole bliskości – dzień przed startem i po dniu 24. Każde z Was dodaje kalendarz u siebie, więc sygnał dostajecie oboje o tej samej porze.</> },
+  { t: "Cztery tapety na telefon", s: "Cztery praktyki, cztery ekrany blokady.", d: <>Dotyk, wdzięczność, obecność i wspólna radość. Małe wizualne przypomnienia o tym, czemu chcecie poświęcać więcej uwagi w swoim związku. Za każdym razem, kiedy sięgacie po telefon.</> },
+  { t: "Zeszyt ćwiczeń „Zajrzyj do swojego plecaka”", s: "O tym, co nosicie ze sobą, zanim w ogóle zaczniecie rozmawiać.", d: <>Jak prosicie o bliskość? Jak przyjmujecie miłość? Co utrudnia Wam odsłanianie się przed drugą osobą? Dwanaście ćwiczeń na 31 stronach dla tych z Was, którzy chcą pójść trochę głębiej. Dostajecie dwie wersje: do wydrukowania i do wypełnienia na ekranie. Bez presji, we własnym tempie.</> },
+  { t: "Pakiet do druku", s: "Bliskość bywa też zabawą.", d: <>Trzy karty bingo – bliskościowe, słów i przygód. Do tego etykiety i karteczki do słoika wdzięczności, dwa koła bliskości (na dzień 0 i po dniu 24) oraz karta „Nasz plan bliskości”. Dziesięć stron A4, które wydrukujecie w domu.</> },
+  { t: "24 praktyki na kartach do druku", s: "Wisi na lodówce i nie trzeba go szukać.", d: <>Każdy dzień z trzema wersjami do wyboru, zebrany na kartach. Powieście je na lodówce albo przy lustrze i odhaczajcie to, co już za Wami. Czasem to wystarczy, żeby praktyka się wydarzyła – bez sięgania po telefon i bez otwierania przewodnika.</> },
 ];
 
 const faqs = [
@@ -296,13 +296,11 @@ export default function Home() {
       <section className="relative overflow-hidden py-14 sm:py-20 bg-gradient-to-b from-[#FDFCF8] via-[#FAF8F1] to-[#EEF3ED]/50 border-b border-[#2A3152]/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-12 items-center">
           <div className="text-center lg:text-left">
-            <div className="animate-hero-intro inline-flex items-center gap-2 text-[11px] sm:text-[13px] font-bold uppercase tracking-[0.12em] text-[#AC1644] mb-4">
-              <span className="text-balance">Praktyczny przewodnik po bliskości dla par</span>
-            </div>
+            {/* Bez plakietki nad naglowkiem: powtarzala nazwe produktu, ktora stoi wiersz nizej. */}
             <h1 className="animate-hero-heading font-heading font-bold text-4xl sm:text-6xl leading-[1.1] tracking-tight mb-4">
               Nie musicie mieć więcej czasu, żeby być <Em>bliżej</Em>.
             </h1>
-            <p className="animate-hero-intro font-heading italic text-xl sm:text-2xl text-[#2A3152] mb-6">24 dni do większej bliskości</p>
+            <p className="animate-hero-intro font-heading italic text-xl sm:text-2xl text-[#2A3152] mb-6">24 dni do większej bliskości — praktyczny przewodnik dla par</p>
             <div className="animate-hero-details space-y-3 text-base sm:text-lg leading-relaxed text-[#2A3152] max-w-xl mx-auto lg:mx-0">
               <p>Proste, codzienne praktyki, które pomogą Wam częściej doświadczać czułości, zainteresowania i radości z bycia razem. Czasem wystarczą dwie minuty.</p>
               <p className="font-semibold text-[#2A3152]">Bez planowania. Bez szukania pomysłów. W Waszym tempie.</p>
@@ -336,10 +334,10 @@ export default function Home() {
               Kochacie się. Tylko ostatnio więcej w Was logistyki niż <Em>bliskości</Em>?
             </H2>
             <p className="mt-6 text-lg leading-relaxed">
-              Zajrzyjcie do swojego czatu. U wielu par cały dzień wygląda mniej więcej tak: chleb, dzieci, rachunki, korek.
+              Zajrzyjcie do swojego czatu z ostatniego tygodnia. Chleb, dzieci, rachunki, korek. U nas bywa tak samo, a w gabinecie słyszymy to od wielu par.
             </p>
             <p className="mt-4 text-lg leading-relaxed">
-              To nie znaczy, że coś jest z Wami nie tak. Kiedy mamy na głowie tyle różnych spraw, łatwo zapomnieć, że jesteśmy dla siebie kimś więcej niż partnerami w ogarnianiu codzienności.
+              To nie znaczy, że coś jest z Wami nie tak. Kiedy na głowie jest tyle spraw, dwoje ludzi łatwo zamienia się w ekipę od ogarniania.
             </p>
             <p className="mt-4 text-lg leading-relaxed font-bold">
               Ten przewodnik dodaje do Waszego dnia jedną małą rzecz. Na przykład taką wiadomość wieczorem.
@@ -374,7 +372,7 @@ export default function Home() {
             className="mt-10 w-full aspect-[3/2] object-cover object-[50%_30%] rounded-3xl shadow-lg shadow-[#2A3152]/10"
           />
           <p className="mt-10 text-center text-base sm:text-lg leading-relaxed text-[#2A3152]">
-            Chcemy, żeby ten przewodnik ułatwił Wam wprowadzenie do związku nowych, dobrych nawyków. Po 24 dniach część z tych małych gestów może po prostu stać się Waszą codziennością.
+            Żadna z tych rzeczy nie wymaga wolnego wieczoru. Po 24 dniach część z nich może już nie potrzebować przypomnienia.
           </p>
         </div>
       </section>
@@ -384,17 +382,21 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-3xl mx-auto">
             <h2 className="font-heading text-3xl sm:text-4xl md:text-[44px] font-bold tracking-tight leading-tight">
-              Zadbaliśmy o pomysły. <em className="text-[#F38080]">Wy zadbajcie o chwilę dla siebie.</em>
+              Nie trzeba się przeprowadzać, żeby w domu było <em className="text-[#F38080]">świeże powietrze</em>
             </h2>
+            {/* Jedna metafora na cala strone, prowadzona przez ten akapit i domknieta
+               w ostatniej sekcji ("piec minut otwartego okna"). Tu jest miejsce na
+               Wasza prawdziwa scene, gdybyscie chcieli ja dolozyc:
+               [TU WASZA HISTORIA: moment, w ktorym piec minut naprawde wystarczylo] */}
             <div className="mt-6 space-y-4 text-lg sm:text-xl leading-relaxed text-[#FDFCF8]">
-              <p>Nie musicie szukać inspiracji, planować randek ani zastanawiać się, od czego zacząć.</p>
-              <p>Wybraliśmy praktyki, które sprzyjają budowaniu bliskości, i przełożyliśmy je na 24 dni prostych aktywności.</p>
-              <p>Każdego dnia otwieracie jedną stronę, wybieracie propozycję dopasowaną do Waszych możliwości i robicie coś dobrego dla swojej relacji.</p>
+              <p>Wystarczy otworzyć okno na pięć minut. Nawet w styczniu, nawet jeśli zaraz trzeba je będzie zamknąć.</p>
+              <p>Z bliskością jest podobnie. Żeby było bliżej, nie musi się najpierw zrobić spokojniej — ani w pracy, ani w domu, ani z dziećmi, które wreszcie same chodzą spać. Potrzebujecie jednego momentu w ciągu dnia, w którym coś się otwiera.</p>
+              <p>Tego jednego momentu nie zrobimy za Was. Wszystko inne — tak.</p>
             </div>
           </div>
           <div className="grid md:grid-cols-2 gap-5 mt-12">
             <div className="rounded-3xl bg-[#FDFCF8]/[0.06] border border-[#FDFCF8]/15 p-6 sm:p-8">
-              <div className="font-heading font-bold text-2xl mb-4">My <span className="text-[#C1C793] italic">zrobiliśmy za Was</span></div>
+              <div className="font-heading font-bold text-2xl mb-4">Co zrobiliśmy <span className="text-[#C1C793] italic">my</span></div>
               <ul className="space-y-3">
                 {["wybraliśmy cztery praktyki, które mają znaczenie dla bliskości", "przełożyliśmy badania nad relacjami na zwykły dzień", "przygotowaliśmy 72 konkretne propozycje", "ułożyliśmy je w kolejności na 24 dni"].map((t) => (
                   <li key={t} className="flex gap-3"><span className="w-5 h-5 rounded-full bg-[#C1C793] text-[#2A3152] flex items-center justify-center shrink-0 mt-0.5"><Check className="w-3.5 h-3.5" /></span>{t}</li>
@@ -402,9 +404,9 @@ export default function Home() {
               </ul>
             </div>
             <div className="rounded-3xl bg-[#AC1644] p-6 sm:p-8 shadow-xl shadow-black/20">
-              <div className="font-heading font-bold text-2xl mb-4">Wy <span className="text-[#FCEDF1] italic">po prostu</span></div>
+              <div className="font-heading font-bold text-2xl mb-4">Co zostaje <span className="text-[#FCEDF1] italic">dla Was</span></div>
               <ul className="space-y-3">
-                {["otwieracie dzisiejszy dzień", "wybieracie wersję na miarę swoich możliwości: kilka minut, kwadrans albo więcej", "robicie jedną małą rzecz razem", "spędzacie chwilę razem. Bez planowania i szukania pomysłów."].map((t) => (
+                {["otwieracie dzisiejszy dzień", "wybieracie wersję na miarę swoich możliwości: kilka minut, kwadrans albo więcej", "robicie jedną małą rzecz razem", "i zostaje Wam chwila, której nikt nie planował"].map((t) => (
                   <li key={t} className="flex gap-3"><span className="w-5 h-5 rounded-full bg-[#FDFCF8] text-[#AC1644] flex items-center justify-center shrink-0 mt-0.5"><Check className="w-3.5 h-3.5" /></span>{t}</li>
                 ))}
               </ul>
@@ -504,8 +506,8 @@ export default function Home() {
                 <span className="w-1.5 h-1.5 rounded-full bg-[#AC1644]" />
                 Część 2
               </div>
-              <h3 className="font-heading font-bold text-2xl sm:text-4xl">Żeby dobre chęci nie zginęły w <Em>codziennym biegu</Em></h3>
-              <p className="mt-3 text-[#2A3152]">Wiemy, że w codziennym biegu łatwo zapomnieć nawet o tym, co jest dla nas ważne. Dlatego oprócz przewodnika przygotowaliśmy dla Was pięć dodatkowych narzędzi, które pomogą Wam pamiętać o bliskości, wprowadzać wiedzę w życie i lepiej rozumieć siebie nawzajem.</p>
+              <h3 className="font-heading font-bold text-2xl sm:text-4xl">Dobre chęci znikają <Em>pierwsze</Em></h3>
+              <p className="mt-3 text-[#2A3152]">Znikają nie dlatego, że są słabe, ale dlatego, że nikt ich nie wpisuje do kalendarza. Te pięć dodatków robi to za Was: jedne przypominają, inne pomagają zajrzeć głębiej, jeszcze inne po prostu leżą na lodówce.</p>
             </div>
             <div className="grid sm:grid-cols-2 gap-6">
               {bonuses.map((b, i) => (
@@ -535,7 +537,7 @@ export default function Home() {
               Jak to działa w <Em>praktyce</Em>?
             </H2>
             <p className="mt-4 text-base sm:text-lg text-[#2A3152]">
-              Ten przewodnik to nie tylko lista zadań. Łączy wiedzę z praktyką: najpierw rozumiecie, co buduje bliskość, a potem sprawdzacie to w swojej codzienności.
+              Najpierw krótko: co właściwie buduje bliskość, a co ją rozjeżdża. Potem 24 dni na sprawdzenie tego u siebie.
             </p>
           </div>
           <div className="max-w-3xl mx-auto mb-12 grid grid-cols-[1fr_auto_1fr] items-stretch gap-3 sm:gap-5">
@@ -588,9 +590,9 @@ export default function Home() {
               Cztery praktyki, które wracają <Em>po kolei</Em>
             </h3>
             <p className="mt-3 text-base sm:text-lg text-[#2A3152]">
-              Wybraliśmy cztery obszary, które często gubią się w codziennym biegu, a które mają znaczenie dla bliskości. Każdy wraca sześć razy, za każdym razem w trochę inny sposób.
+              Wybraliśmy cztery obszary, które giną pierwsze, kiedy dzień jest za krótki. Każdy wraca sześć razy, za każdym razem w trochę inny sposób.
             </p>
-            <p className="mt-4 font-heading italic text-xl sm:text-2xl text-[#AC1644]">W ten sposób bliskość może napędzać bliskość.</p>
+            <p className="mt-4 font-heading italic text-xl sm:text-2xl text-[#AC1644]">Nie chodzi o to, żeby zrobić coś raz. Chodzi o to, żeby wróciło.</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
             {practices.map((p) => (
@@ -626,7 +628,7 @@ export default function Home() {
               Nawet w dni, w które na nic nie macie <Em>czasu</Em>
             </H2>
             <p className="mt-4 text-base sm:text-lg text-[#2A3152]">
-              Wiemy, jak wygląda życie. Dlatego na każdy dzień przygotowaliśmy trzy propozycje. Sami wybieracie, która pasuje do Waszego dnia.
+              Dlatego każdy dzień ma trzy wersje. Wybieracie tę, która pasuje do tego konkretnego wtorku — nie do wtorku, jaki chcielibyście mieć.
             </p>
           </div>
           <div className="grid sm:grid-cols-3 gap-4 mb-16">
@@ -654,7 +656,7 @@ export default function Home() {
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#AC1644] mb-2">Przykładowy dzień z przewodnika</div>
               <h3 className="font-heading font-bold text-3xl mb-4">Dzień 6 · Wdzięczność</h3>
               <p className="mb-5 text-[#2A3152] leading-relaxed rounded-2xl bg-[#EBF2F5] px-4 py-3" style={{ boxShadow: "inset 0 3px 0 #346070" }}>
-                Wdzięczność to dostrzeganie tego, co dobre w drugiej osobie: jej starań, drobnych gestów i tego, za co ją cenicie. W codziennym biegu łatwo przestać mówić o tym na głos. Dziś dajecie sobie nawzajem znać, że to widzicie.
+                Wdzięczność to dostrzeganie tego, co dobre w drugiej osobie: jej starań, drobnych gestów i tego, za co ją cenicie. Łatwo przestać mówić o tym na głos. Dziś dajecie sobie nawzajem znać, że to widzicie.
               </p>
               <div className="space-y-3 text-[#2A3152] leading-relaxed">
                 <p><strong>Szybko:</strong> wyślijcie sobie w ciągu dnia SMS-a z jednym zdaniem o tym, co cenicie w drugiej osobie.</p>
@@ -677,7 +679,7 @@ export default function Home() {
               Czy to dla <Em>Was</Em>?
             </H2>
             <p className="mt-4 text-base sm:text-lg text-[#2A3152]">
-              Chcemy, żeby ten przewodnik trafił do par, którym naprawdę pomoże. Dlatego piszemy uczciwie, dla kogo go stworzyliśmy, a dla kogo lepsze będzie inne wsparcie.
+              Nie każdej parze to pomoże. Wolimy napisać o tym teraz niż po Waszym zakupie.
             </p>
           </div>
           <div className="grid md:grid-cols-[1.15fr_1fr] gap-5">
@@ -769,7 +771,7 @@ export default function Home() {
             <p>Jesteśmy parą psychologów i psychoterapeutów, małżeństwem i rodzicami trójki dzieci.</p>
             <p>Dobrze pamiętamy czas, kiedy nasze dzieci były małe. Praca, zmęczenie, choroby jedna po drugiej. Nie mieliśmy wtedy ani czasu, ani siły na wielkie romantyczne gesty.</p>
             <p>I właśnie wtedy zauważyliśmy coś, co bardzo nas zaskoczyło. Zmianę robiły małe rzeczy. Przytulenie w biegu. Chwila rozmowy. Pytanie, jak się ma druga osoba. Wspólny śmiech, nawet kiedy wokół było sporo chaosu.</p>
-            <p>Dziś pracujemy z parami w gabinecie, prowadzimy warsztaty i tworzymy Szczęśliwych Razem. W tym przewodniku zebraliśmy to, co cenimy najbardziej: wiedzę psychologiczną, doświadczenie pracy z parami i proste praktyki, które mieszczą się w zwykłym życiu.</p>
+            <p>Dziś pracujemy z parami w gabinecie, prowadzimy warsztaty i tworzymy Szczęśliwych Razem. W tym przewodniku zebraliśmy to, co z tego wszystkiego zostaje najtrwalsze: trochę wiedzy i dużo małych rzeczy, które mieszczą się w zwykłym dniu.</p>
             <p className="font-medium text-[#2A3152]">Nie piszemy jako ludzie, którzy „już umieją”. Piszemy jako para, która sama wciąż uczy się być blisko.</p>
           </div>
           </div>
@@ -818,7 +820,7 @@ export default function Home() {
                 {
                   group: "Pięć bonusów",
                   items: [
-                    "Codzienne przypomnienia w kalendarzu telefonu",
+                    "Kalendarz z 24 przypomnieniami w telefonie",
                     "Cztery tapety na telefon",
                     "Zeszyt ćwiczeń „Zajrzyj do swojego plecaka” – 12 ćwiczeń, do druku i na ekran",
                     "Pakiet do druku: trzy karty bingo, słoik wdzięczności, dwa koła bliskości i plan",
@@ -916,7 +918,7 @@ export default function Home() {
           {/* Obiekcje rozbrojone — oferta znowu w zasięgu, bez przewijania w górę. */}
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-[#AC1644]/25 bg-white p-5 sm:p-6">
             <div className="text-center sm:text-left">
-              <div className="font-heading font-bold text-lg leading-tight">Macie odpowiedzi. Reszta jest prosta.</div>
+              <div className="font-heading font-bold text-lg leading-tight">To wszystko, co wiemy. Decyzja jest Wasza.</div>
               <div className="mt-1 text-sm text-[#2A3152]/85">Cały pakiet za {PRICE_LABEL} · płatność jednorazowa</div>
             </div>
             <a
@@ -940,7 +942,7 @@ export default function Home() {
               Za 24 dni możecie mieć za sobą 24 małe kroki w swoją <Em>stronę</Em>
             </H2>
             <p className="mt-5 text-lg leading-relaxed">
-              Pierwszy możecie zrobić <strong>już jutro rano</strong>. Jedno przytulenie, zanim któreś z Was sięgnie po telefon. Tyle wystarczy, żeby zacząć.
+              Pierwszy możecie zrobić <strong>już jutro rano</strong>. Jedno przytulenie, zanim któreś z Was sięgnie po telefon. Pięć minut otwartego okna.
             </p>
             <div className="flex justify-center md:justify-start">
               <Cta center={false} where="final" />
