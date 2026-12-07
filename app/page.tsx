@@ -803,22 +803,42 @@ export default function Home() {
               <h3 className="font-heading font-bold text-2xl leading-tight">24 dni do większej bliskości</h3>
             </div>
             <p className="text-sm font-semibold text-[#2A3152]/85 mb-3">W pakiecie materiałów dostajecie:</p>
-            <ul className="space-y-3 text-sm sm:text-base mb-8">
+            {/* Pakiet to jeden przewodnik i piec bonusow. Plaska lista siedmiu haczykow
+               gubila te strukture: kolo bliskosci i plan sa w srodku przewodnika, nie obok
+               niego, a plakietka w hero obiecuje piec bonusow, nie siedem pozycji. */}
+            <div className="mb-8 space-y-5">
               {[
-                "Przewodnik po bliskości z 24 dniami praktyk i 72 propozycjami aktywności – 78 stron w trzech wersjach: na ekran, do druku i na telefon",
-                "Koło bliskości i plan, jak kontynuować praktyki",
-                "Codzienne przypomnienia w kalendarzu telefonu",
-                "Tapety wspierające bliskość: cztery tapety na telefon",
-                "Poznaj lepiej siebie: zeszyt ćwiczeń „Zajrzyj do swojego plecaka” – 12 ćwiczeń, do druku i do wypełniania na ekranie",
-                "Pakiet do druku: trzy karty bingo, słoik wdzięczności, dwa koła bliskości i plan bliskości",
-                "Wszystkie 24 praktyki na kartach do druku – na lodówkę albo przy lustrze",
-              ].map((t) => (
-                <li key={t} className="flex gap-3">
-                  <Check className="w-5 h-5 shrink-0 mt-0.5 text-[#3E8E5A]" strokeWidth={3} aria-hidden="true" />
-                  <span>{t}</span>
-                </li>
+                {
+                  group: "Przewodnik po bliskości",
+                  items: [
+                    "78 stron w trzech wersjach: na ekran, do druku i na telefon",
+                    "24 dni praktyk i 72 propozycje aktywności, koło bliskości i plan na dłużej",
+                  ],
+                },
+                {
+                  group: "Pięć bonusów",
+                  items: [
+                    "Codzienne przypomnienia w kalendarzu telefonu",
+                    "Cztery tapety na telefon",
+                    "Zeszyt ćwiczeń „Zajrzyj do swojego plecaka” – 12 ćwiczeń, do druku i na ekran",
+                    "Pakiet do druku: trzy karty bingo, słoik wdzięczności, dwa koła bliskości i plan",
+                    "Wszystkie 24 praktyki na kartach do druku – na lodówkę albo przy lustrze",
+                  ],
+                },
+              ].map((g) => (
+                <div key={g.group}>
+                  <p className="font-heading font-bold text-base text-[#2A3152] mb-2">{g.group}</p>
+                  <ul className="space-y-3 text-sm sm:text-base">
+                    {g.items.map((t) => (
+                      <li key={t} className="flex gap-3">
+                        <Check className="w-5 h-5 shrink-0 mt-0.5 text-[#3E8E5A]" strokeWidth={3} aria-hidden="true" />
+                        <span>{t}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
             <div className="text-center mb-6 pt-6 border-t border-[#2A3152]/10">
               <div className="font-heading text-5xl sm:text-6xl font-extrabold">{PRICE_LABEL}</div>
               <div className="mt-1 text-sm text-[#2A3152]/85">płatność jednorazowa</div>
@@ -831,7 +851,7 @@ export default function Home() {
               <p className="text-sm font-semibold text-[#2A3152]/85 mb-3">Co dzieje się po zakupie?</p>
               <ol className="space-y-2.5 text-sm">
                 {[
-                  "Od razu dostajecie maila z przewodnikiem i wszystkimi czterema prezentami.",
+                  "Od razu dostajecie maila z przewodnikiem i wszystkimi pięcioma bonusami.",
                   "Na start zapoznajecie się z treścią przewodnika, wypełniacie koło bliskości i dodajecie 24 dni do kalendarza.",
                   "Zaczynacie, kiedy chcecie: jutro, w weekend albo od przyszłego tygodnia.",
                 ].map((t, i) => (
