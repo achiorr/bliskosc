@@ -6,9 +6,22 @@ import { ArrowRight, Check, ChevronDown, Mail } from "lucide-react";
 import { trackCheckoutClick, trackCtaClick, trackFaqOpen } from "@/lib/pixel";
 import { ChatStory, HeroGuideMockup, StepArt, BonusArt, EbookToc, FirstStepPhone, ClosenessWheel, TimeBar } from "@/components/Visuals";
 
-/* ===== Oferta ===== */
-const PRICE = 97;
+/* ===== Oferta =====
+   PRICE to cena, ktora faktycznie obowiazuje w koszyku — musi sie zgadzac z cena
+   produktu 45914 w edu.5kamieni.pl, inaczej strona obiecuje jedno, a sklep liczy drugie.
+   Po premierze: PRICE = 97 i PREMIERE = false (przekreslona cena i slowo "premierowa"
+   znikna wtedy wszedzie same). */
+const PRICE = 67;
+const PRICE_REGULAR = 97;
+const PREMIERE = true;
+const PREMIERE_UNTIL = "20 grudnia";
+/* 20 grudnia jeszcze liczy sie do promocji, wiec granica to polnoc z 20 na 21.
+   Po tej dacie trzeba recznie ustawic PREMIERE = false i PRICE = 97 — strona nie
+   przestawia sie sama, bo cena w sklepie tez sie sama nie przestawi. */
+const PREMIERE_END = new Date("2026-12-21T00:00:00+01:00");
 const PRICE_LABEL = `${PRICE} zł`;
+const PRICE_REGULAR_LABEL = `${PRICE_REGULAR} zł`;
+const SAVING_LABEL = `${PRICE_REGULAR - PRICE} zł`;
 const CHECKOUT_URL = "https://edu.5kamieni.pl/zamowienie/?add-to-cart=45914&price-id=1";
 const PRODUCT_ID = "45914";
 const PRODUCT_NAME = "24 dni do większej bliskości – przewodnik po bliskości + pakiet materiałów";
@@ -69,11 +82,36 @@ function CtaButton({ variant, where, full = false, id }: { variant: CtaVariant; 
         <span className="font-semibold text-base sm:text-lg">{CTA_LABEL[variant]}</span>
         <span className="text-xs sm:text-[13px] text-[#FDFCF8]/85">
           Cały pakiet za {PRICE_LABEL}
+          {PREMIERE && (
+            <>
+              {" "}
+              <s aria-hidden="true">{PRICE_REGULAR_LABEL}</s>
+              <span className="sr-only">zamiast {PRICE_REGULAR_LABEL}</span>
+            </>
+          )}
         </span>
       </span>
       <ArrowRight className="ml-1 w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" />
     </a>
   );
+}
+
+function DaysLeft() {
+  const [days, setDays] = useState<number | null>(null);
+
+  useEffect(() => {
+    const left = Math.ceil((PREMIERE_END.getTime() - Date.now()) / 86_400_000);
+    if (left > 0 && left <= 7) setDays(left);
+  }, []);
+
+  if (days === null) return null;
+
+  const text =
+    days === 1
+      ? "Został ostatni dzień."
+      : `${days < 5 ? "Zostały" : "Zostało"} jeszcze ${days} dni.`;
+
+  return <span className="mt-2 block font-semibold text-[#AC1644]">{text}</span>;
 }
 
 function Reassure({ center = true }: { center?: boolean }) {
@@ -138,8 +176,16 @@ function MobileBuyBar({ offerSeen, offerVisible }: { offerSeen: boolean; offerVi
     >
       <div className="flex items-center gap-3">
         <div className="shrink-0">
-          <div className="font-heading font-extrabold text-xl leading-none">{PRICE_LABEL}</div>
-          <div className="text-[11px] leading-tight text-[#2A3152]/85">płatność jednorazowa</div>
+          <div className="flex items-baseline gap-1.5">
+            <span className={`font-heading font-extrabold text-xl leading-none ${PREMIERE ? "text-[#AC1644]" : ""}`}>{PRICE_LABEL}</span>
+            {PREMIERE && (
+              <>
+                <s aria-hidden="true" className="font-heading text-xs font-bold text-[#2A3152]/70">{PRICE_REGULAR_LABEL}</s>
+                <span className="sr-only">zamiast {PRICE_REGULAR_LABEL}</span>
+              </>
+            )}
+          </div>
+          <div className="text-[11px] leading-tight text-[#2A3152]/85">{PREMIERE ? `premiera do ${PREMIERE_UNTIL}` : "płatność jednorazowa"}</div>
         </div>
         <a
           href={ctaHref(variant)}
@@ -227,6 +273,7 @@ const faqs = [
   { q: "Czy musimy coś dokupić?", a: "Nie. Większość praktyk nie wymaga przygotowań. Przyda się słoik albo pudełko, karteczki i długopis. Drukarka nie jest konieczna – koło bliskości i plan możecie wypełnić na ekranie albo przerysować na kartkę, a zeszyt ćwiczeń ma osobną wersję do wypełniania na komputerze." },
   { q: "W jakiej formie dostajemy materiały?", a: "Wszystko w PDF-ach, poza kalendarzem i tapetami. Sam przewodnik przychodzi w trzech wersjach: na ekran, do druku i na telefon – ta ostatnia ma wąskie strony i większą czcionkę, więc czyta się ją bez powiększania. Kalendarz przypomnień dodajecie do telefonu jednym plikiem, a tapety to cztery zwykłe obrazki." },
   { q: "Kiedy możemy zacząć?", a: "Kiedy chcecie. Materiały dostajecie mailem zaraz po zakupie i zaczynacie w wybranym przez siebie momencie." },
+  { q: "Do kiedy obowiązuje cena premierowa?", a: `Do ${PREMIERE_UNTIL} włącznie. Potem przewodnik wraca do ceny ${PRICE_REGULAR_LABEL}. Nie zachęcamy Was jednak do zakupu tylko dlatego, że teraz jest taniej – w końcu to nie masło :-) Jeśli czytacie tę stronę i myślicie „to jest o nas”, to po prostu dobry moment.` },
 ];
 
 export default function Home() {
@@ -286,6 +333,12 @@ export default function Home() {
             className={`group hidden md:inline-flex shrink-0 min-h-[44px] items-center gap-2 rounded-lg px-4 sm:px-5 py-2.5 text-sm font-semibold ${ctaClasses(offerSeen ? "buy" : "jump")}`}
           >
             {CTA_LABEL_SHORT[offerSeen ? "buy" : "jump"]} · {PRICE_LABEL}
+            {PREMIERE && (
+              <>
+                <s aria-hidden="true" className="text-xs font-semibold text-[#FDFCF8]/85">{PRICE_REGULAR_LABEL}</s>
+                <span className="sr-only">zamiast {PRICE_REGULAR_LABEL}</span>
+              </>
+            )}
           </a>
         </div>
       </header>
@@ -842,8 +895,28 @@ export default function Home() {
               ))}
             </div>
             <div className="text-center mb-6 pt-6 border-t border-[#2A3152]/10">
-              <div className="font-heading text-5xl sm:text-6xl font-extrabold">{PRICE_LABEL}</div>
-              <div className="mt-1 text-sm text-[#2A3152]/85">płatność jednorazowa</div>
+              {/* Powod nizszej ceny stoi nad cena, zeby liczba nie wisiala bez wyjasnienia. */}
+              {PREMIERE && (
+                <p className="mx-auto mb-5 max-w-md rounded-2xl bg-[#FCEDF1] px-4 py-3 text-sm leading-relaxed text-[#2A3152]">
+                  <strong className="font-semibold">Przewodnik dopiero wyszedł.</strong> Do {PREMIERE_UNTIL} pierwsze
+                  pary dostają go w cenie premierowej — liczymy na to, że napiszą nam potem, jak im poszło.
+                  Po tej dacie wraca do ceny {PRICE_REGULAR_LABEL}.
+                  <DaysLeft />
+                </p>
+              )}
+              <div className="flex items-end justify-center gap-3">
+                <span className={`font-heading text-5xl sm:text-6xl font-extrabold leading-none ${PREMIERE ? "text-[#AC1644]" : ""}`}>{PRICE_LABEL}</span>
+                {PREMIERE && (
+                  <span className="pb-1 text-left">
+                    <s aria-hidden="true" className="block font-heading text-xl font-bold leading-none text-[#2A3152]/70">{PRICE_REGULAR_LABEL}</s>
+                    <span className="sr-only">zamiast {PRICE_REGULAR_LABEL}</span>
+                    <span className="mt-1 block text-[13px] font-semibold text-[#AC1644]">taniej o {SAVING_LABEL}</span>
+                  </span>
+                )}
+              </div>
+              <div className="mt-2 text-sm text-[#2A3152]/85">
+                {PREMIERE ? `cena premierowa do ${PREMIERE_UNTIL} · płatność jednorazowa` : "płatność jednorazowa"}
+              </div>
             </div>
             <CtaButton variant="buy" where="oferta" full id="kup-teraz" />
             <div className="mt-4">
@@ -919,7 +992,10 @@ export default function Home() {
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-[#AC1644]/25 bg-white p-5 sm:p-6">
             <div className="text-center sm:text-left">
               <div className="font-heading font-bold text-lg leading-tight">To wszystko, co wiemy. Decyzja jest Wasza.</div>
-              <div className="mt-1 text-sm text-[#2A3152]/85">Cały pakiet za {PRICE_LABEL} · płatność jednorazowa</div>
+              <div className="mt-1 text-sm text-[#2A3152]/85">
+                Cały pakiet za {PRICE_LABEL}
+                {PREMIERE && <> zamiast {PRICE_REGULAR_LABEL}, do {PREMIERE_UNTIL}</>} · płatność jednorazowa
+              </div>
             </div>
             <a
               href={ctaHref("jump")}
